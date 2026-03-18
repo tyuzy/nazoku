@@ -210,15 +210,15 @@ body { font-family:'Noto Sans JP',sans-serif; background:var(--deep); color:var(
 
   <!-- Anthropic API -->
   <div class="card">
-    <div class="ct">🤖 AIエンジン（Anthropic）</div>
+    <div class="ct">🤖 AIエンジン（OpenAI）</div>
     <div class="f">
-      <label>Anthropic APIキー</label>
+      <label>OpenAI APIキー</label>
       <div class="finp-row">
-        <input type="password" id="ant-key" placeholder="sk-ant-..." />
+        <input type="password" id="ant-key" placeholder="sk-..." />
         <button class="toggle-pw" onclick="toggleVis('ant-key',this)">表示</button>
       </div>
       <p class="hint">
-        <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> で取得。<br>
+        <a href="https://platform.openai.com/api-keys/settings/keys" target="_blank">platform.openai.com/api-keys</a> で取得。<br>
         キーなしでも<strong>サンプルモード</strong>で動きます。
       </p>
     </div>
@@ -658,14 +658,18 @@ ${m.personality}
       ];
       text=s[Math.floor(Math.random()*s.length)];
     } else {
-      const res=await fetch('https://api.anthropic.com/v1/messages',{
+      const res=await fetch('https://api.openai.com/v1/chat/completions',{
         method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:msgs})
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+antKey},
+        body:JSON.stringify({
+          model:'gpt-4o-mini',
+          max_tokens:1000,
+          messages:[{role:'system',content:sys},...msgs]
+        })
       });
       if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`API ${res.status}`);}
       const d=await res.json();
-      text=d.content?.[0]?.text||'…';
+      text=d.choices?.[0]?.message?.content||'…';
     }
 
     convHistory.push({role:'assistant',content:text});
